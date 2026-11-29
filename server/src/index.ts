@@ -710,7 +710,10 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
                    join fuente_entidad_esquema fes on fes.id_bd=ea.id_bd and fes.id_esquema=ea.id_esquema
                    where ap.id_proceso=pn.id_proceso group by fes.entidad) g) h
              where entidad not in ('Usuario/Seguridad','Documento','Notificación') or tot >= 2*coalesce(mc,0)),''),
-          (select string_agg(z.entidad, ', ' order by z.tot desc, z.entidad) from (select fe.entidad, sum(fe.nro_menciones) tot from dom_app ap join aplicacion_basedatos abx on abx.id_aplicacion=ap.id_aplicacion join base_de_datos b on b.id_bd=abx.id_bd and b.en_modelo_conceptual join fuente_entidad fe on fe.id_bd=abx.id_bd where ap.id_proceso=pn.id_proceso group by fe.entidad) z)) as "Entidades conceptuales (detectadas)",
+          (select string_agg(z.entidad, ', ' order by z.tot desc, z.entidad) from (select fe.entidad, sum(fe.nro_menciones) tot from dom_app ap join aplicacion_basedatos abx on abx.id_aplicacion=ap.id_aplicacion join base_de_datos b on b.id_bd=abx.id_bd and b.en_modelo_conceptual join fuente_entidad fe on fe.id_bd=abx.id_bd where ap.id_proceso=pn.id_proceso group by fe.entidad) z),
+          -- 2026-11-29 (obs. UE003, F. Mendoza): sin fuente catalogada -> texto explícito (como «Fuentes de datos / BD»)
+          case when not exists(select 1 from dom_app ap join aplicacion_basedatos abx on abx.id_aplicacion=ap.id_aplicacion join base_de_datos b on b.id_bd=abx.id_bd and b.en_modelo_conceptual where ap.id_proceso=pn.id_proceso)
+               then 'No aplica: proceso sin fuente de datos catalogada.' end) as "Entidades conceptuales (detectadas)",
         coalesce(nullif((select string_agg(entidad, ', ' order by tot desc, entidad) from (
              select g.entidad, g.tot, max(g.tot) filter (where g.entidad not in ('Usuario/Seguridad','Documento','Notificación')) over () mc
              from (select fes.entidad, sum(fes.nro_menciones) tot from dom_app ap
