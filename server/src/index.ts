@@ -373,6 +373,11 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
                    or (lower(m.desc_motor) like '%sql%' and b.version_bd ~ '^(7|2000|2005|2008|2012)') then 'Versión fuera de soporte. ' else '' end)||
            (case when b.modo_archivado='NOARCHIVELOG' then 'Sin archivado de redo (NOARCHIVELOG). ' else '' end)||
            (case when lower(m.desc_motor) like '%oracle%' and b.tde_estado is not null and b.tde_estado not ilike 'Cifrado activo%' and lower(coalesce(b.entidades_conceptuales,'')) ~ '(persona|asegurado|empleador|pension|aporte)' then 'Cifrado en reposo no activo (TDE). ' else '' end)||
+           -- 2026-11-29 (decisión Omar): SQL Server con datos personales → TDE no disponible por versión/edición
+           -- (TDE existe desde SQL Server 2008; hasta 2017 solo en Enterprise; Standard desde 2019; nunca en Express/Web).
+           (case when lower(m.desc_motor) like '%sql%' and lower(coalesce(b.entidades_conceptuales,'')) ~ '(persona|asegurado|empleador|pension|aporte)'
+                  and (b.version_bd ~ '^(7|2000|2005)' or (b.version_bd ~ '^(2008|2012|2014|2016|2017)' and coalesce(b.edicion,'') ~* '(standard|express|web)'))
+                 then 'Sin cifrado en reposo; TDE no disponible en SQL Server '||b.version_bd||coalesce(' '||nullif(trim(b.edicion),''),'')||'. ' else '' end)||
            (case when exists(select 1 from integraciones i join integracion_dblink dl on dl.id_integracion=i.id_integracion where i.id_bd_destino=b.id_bd and dl.es_publico) then 'Expuesta vía DB links públicos. ' else '' end)||
            (case when upper(coalesce(b.estado_bd,'')) like '%BAJA%' then 'Candidata a dar de baja. ' else '' end)
          ),''),'') as "Restricciones / limitaciones",
