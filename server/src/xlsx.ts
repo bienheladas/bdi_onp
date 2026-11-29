@@ -145,7 +145,7 @@ function topSection(ws: ExcelJS.Worksheet, lastC: number, id: string, traza: Tra
     // OBS-07 / O-09: constancia formal de las dimensiones del TDR VI.1 act.8 sin evidencia relevada
     const dims = "Cobertura de dimensiones (TDR VI.1, act. 8): el ADI-08 registra fichas de Documentación (BR-01), " +
       "Obsolescencia de motores (BR-02), Licenciamiento —Restricción— (BR-03), Seguridad de integraciones / DB Links " +
-      "(BR-04), Fragmentación (BR-05), Dispersión (BR-06) y Protección de datos personales / TDE (BR-07). Sobre el " +
+      "(BR-04), Fragmentación (BR-05), Dispersión (BR-06) y Protección de datos personales / cifrado en reposo (BR-07). Sobre el " +
       "relevamiento del AS-IS no se halló evidencia que sustente brechas, riesgos o restricciones específicas de " +
       "interoperabilidad, trazabilidad ni procesos manuales, por lo que no se registran como fichas; su ausencia se " +
       "declara formalmente como parte del alcance de este diagnóstico. La calidad de datos se aborda en el 4.º " +
