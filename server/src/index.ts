@@ -257,6 +257,8 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
                      then 'Solo lectura: el enlace no habilita escritura en el destino'
                      when not dl.es_publico then 'Enlace privado: acotado al esquema propietario en la BD origen'
                      else '' end)
+             -- 2026-11-29 (decisión Omar): en ETL, dependencia de procesos previos de la malla (notas (*) del Excel de mallas F-25)
+             when i.mecanismo='ETL DataStage' then coalesce(rm.nota_ejecucion,'')
              else '' end as "Limitaciones / restricciones",
         -- OTI.UIT 2.8.4: riesgo inherente por mecanismo. DB Link = exposición/seguridad (nivel_riesgo, por privilegio);
         -- ETL = control/administrabilidad: interno controlado = Bajo; con DEPENDENCIA EXTERNA (SUNAT/RENIEC/SBS/
