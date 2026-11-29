@@ -302,7 +302,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
     sql: `
       select * from (
       (select
-        'FTE-'||lpad((row_number() over (order by (case when b.en_modelo_conceptual and exists(select 1 from aplicacion_basedatos ab join aplicacion a2 on a2.id=ab.id_aplicacion where ab.id_bd=b.id_bd and a2.en_modelo_conceptual) then 0 else 1 end), b.nombre_bd))::text,3,'0') as "ID",
+        'FTE-'||lpad((row_number() over (order by (case when b.en_modelo_conceptual and exists(select 1 from aplicacion_basedatos ab join aplicacion a2 on a2.id=ab.id_aplicacion where ab.id_bd=b.id_bd and a2.en_modelo_conceptual) then 0 else 1 end), b.nombre_bd, b.id_bd))::text,3,'0') as "ID",
         b.nombre_bd || case when (select count(*) from base_de_datos b2 where b2.nombre_bd=b.nombre_bd)>1
                             then ' ('||coalesce(s.nombre_servidor,'sin servidor')||')' else '' end as "Fuente / BD",
         case when length(trim(coalesce(b.desc_base_datos,'')))>=25 then b.desc_base_datos
@@ -372,7 +372,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
            (case when (lower(m.desc_motor) like '%oracle%' and (b.version_bd like '11.%' or b.version_bd like '10.%'))
                    or (lower(m.desc_motor) like '%sql%' and b.version_bd ~ '^(7|2000|2005|2008|2012)') then 'Versión fuera de soporte. ' else '' end)||
            (case when b.modo_archivado='NOARCHIVELOG' then 'Sin archivado de redo (NOARCHIVELOG). ' else '' end)||
-           (case when b.tde_estado is not null and b.tde_estado not ilike 'Cifrado activo%' and lower(coalesce(b.entidades_conceptuales,'')) ~ '(persona|asegurado|empleador|pension|aporte)' then 'Cifrado en reposo no activo (TDE). ' else '' end)||
+           (case when lower(m.desc_motor) like '%oracle%' and b.tde_estado is not null and b.tde_estado not ilike 'Cifrado activo%' and lower(coalesce(b.entidades_conceptuales,'')) ~ '(persona|asegurado|empleador|pension|aporte)' then 'Cifrado en reposo no activo (TDE). ' else '' end)||
            (case when exists(select 1 from integraciones i join integracion_dblink dl on dl.id_integracion=i.id_integracion where i.id_bd_destino=b.id_bd and dl.es_publico) then 'Expuesta vía DB links públicos. ' else '' end)||
            (case when upper(coalesce(b.estado_bd,'')) like '%BAJA%' then 'Candidata a dar de baja. ' else '' end)
          ),''),'') as "Restricciones / limitaciones",
@@ -417,7 +417,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
       -- Acuerdo ONP (reunión de absolución con OTI.UIT – J. Aguirre, 18-nov-2026): las BD 'De baja' salen del inventario y de todos los artefactos
       -- (no aportan al análisis de la BDI; la OTI.UIT conserva su registro). Columna generada base_de_datos.en_inventario.
       where b.en_inventario
-      order by (case when b.en_modelo_conceptual and exists(select 1 from aplicacion_basedatos ab join aplicacion a2 on a2.id=ab.id_aplicacion where ab.id_bd=b.id_bd and a2.en_modelo_conceptual) then 0 else 1 end), b.nombre_bd)
+      order by (case when b.en_modelo_conceptual and exists(select 1 from aplicacion_basedatos ab join aplicacion a2 on a2.id=ab.id_aplicacion where ab.id_bd=b.id_bd and a2.en_modelo_conceptual) then 0 else 1 end), b.nombre_bd, b.id_bd)
       union all
       (select
         'EXT-'||lpad((row_number() over (order by fe.codigo))::text,2,'0') as "ID",
@@ -494,7 +494,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
       "Relevancia para el expediente previsional", "Observaciones de almacenamiento / crecimiento"],
     sql: `
       select
-        'FTE-'||lpad((row_number() over (order by (case when b.en_modelo_conceptual and exists(select 1 from aplicacion_basedatos ab join aplicacion a2 on a2.id=ab.id_aplicacion where ab.id_bd=b.id_bd and a2.en_modelo_conceptual) then 0 else 1 end), b.nombre_bd))::text,3,'0') as "ID",
+        'FTE-'||lpad((row_number() over (order by (case when b.en_modelo_conceptual and exists(select 1 from aplicacion_basedatos ab join aplicacion a2 on a2.id=ab.id_aplicacion where ab.id_bd=b.id_bd and a2.en_modelo_conceptual) then 0 else 1 end), b.nombre_bd, b.id_bd))::text,3,'0') as "ID",
         b.nombre_bd as "Fuente / BD",
         (select case max(case upper(trim(a.criticidad)) when 'ALTA' then 3 when 'MEDIA' then 2 when 'BAJA' then 1 else 0 end)
            when 3 then 'Alta' when 2 then 'Media' when 1 then 'Baja' else '' end
@@ -583,7 +583,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
       left join servidor s on s.id_servidor=b.id_servidor
       -- OTI.UIT 2.10.1 + acuerdo ONP (reunión OTI.UIT 18-nov-2026): las BD 'De baja' no forman parte del inventario ni de ningún artefacto.
       where b.en_inventario
-      order by (case when b.en_modelo_conceptual and exists(select 1 from aplicacion_basedatos ab join aplicacion a2 on a2.id=ab.id_aplicacion where ab.id_bd=b.id_bd and a2.en_modelo_conceptual) then 0 else 1 end), b.nombre_bd
+      order by (case when b.en_modelo_conceptual and exists(select 1 from aplicacion_basedatos ab join aplicacion a2 on a2.id=ab.id_aplicacion where ab.id_bd=b.id_bd and a2.en_modelo_conceptual) then 0 else 1 end), b.nombre_bd, b.id_bd
     `,
   },
   "ADI-04-RES": {
