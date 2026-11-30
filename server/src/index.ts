@@ -1328,8 +1328,8 @@ async function delAppBd(id_aplicacion: number, id_bd: number) {
 // aplicacion <-> base_de_datos (aplicacion_basedatos)
 app.get("/api/aplicacion/:id/basedatos", async (req, res) => {
   const id = parseInt(req.params.id, 10);
-  const links = await prisma.aplicacion_basedatos.findMany({ where: { id_aplicacion: id }, include: { base_de_datos: true, ...esquemasInclude }, orderBy: { base_de_datos: { nombre_bd: "asc" } } });
-  res.json(links.map((l) => ({ id_aplicacion: l.id_aplicacion, id_bd: l.id_bd, nombre_bd: l.base_de_datos.nombre_bd, esquemas: mapEsq(l) })));
+  const links = await prisma.aplicacion_basedatos.findMany({ where: { id_aplicacion: id }, include: { base_de_datos: { include: { servidor: { select: { nombre_servidor: true } } } }, ...esquemasInclude }, orderBy: { base_de_datos: { nombre_bd: "asc" } } });
+  res.json(links.map((l) => ({ id_aplicacion: l.id_aplicacion, id_bd: l.id_bd, nombre_bd: l.base_de_datos.nombre_bd, nombre_servidor: l.base_de_datos.servidor?.nombre_servidor ?? null, esquemas: mapEsq(l) })));
 });
 app.post("/api/aplicacion/:id/basedatos", async (req, res) => {
   try { await prisma.aplicacion_basedatos.create({ data: { id_aplicacion: +req.params.id, id_bd: +req.body.id_bd, ip_creacion: clientIp(req) } }); res.json({ ok: true }); }

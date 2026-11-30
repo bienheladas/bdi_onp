@@ -1082,7 +1082,7 @@ function RelationModal({ parent, models, opts, ensureOpts, go, rel, row, onClose
               {items.some((it) => it.esquemas) ? (
                 <>
                   {items.map((it) => (
-                    <PairCard key={it[tgtPk]} it={it} title={<><a className="lnk" onClick={() => go(rel.target, it[tgtPk])}>{it[tgtLabel] ?? it[tgtPk]}</a>{it.nombre_app && <span className="muted"> · {it.nombre_app}</span>}</>}
+                    <PairCard key={it[tgtPk]} it={it} title={<><a className="lnk" onClick={() => go(rel.target, it[tgtPk])}>{it[tgtLabel] ?? it[tgtPk]}</a>{it.nombre_servidor && <span className="muted"> @{it.nombre_servidor}</span>}{it.nombre_app && <span className="muted"> · {it.nombre_app}</span>}</>}
                       onUnlink={() => delNM(it[tgtPk])} onChange={reload} setErr={setErr} />
                   ))}
                 </>
