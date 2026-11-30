@@ -402,7 +402,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
            when coalesce(b.clase_contenido,'') in ('Metadata de enlatado','Infraestructura','Auditoría','Prueba de migración',
                 'Repositorio documental (SharePoint)','Repositorio de motor de producto (IBM BPM)',
                 'Repositorio de configuración/servicio de producto (SharePoint)','Repositorio de herramienta de soporte TI',
-                'Repositorio analítico / reportería')
+                'Repositorio analítico / reportería','Repositorio de metadata de motor de ETL (DataStage)')
              then b.clase_contenido
            when not exists(select 1 from aplicacion_basedatos ab where ab.id_bd=b.id_bd)
              then 'Sin aplicación vigente'
