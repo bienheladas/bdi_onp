@@ -209,7 +209,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
           case when d.usa_archivo_plano then 'Archivo plano (texto)' end,
           case when i.mecanismo='ETL DataStage' then '(origen parametrizado — pendiente)' else '' end) as "Fuente origen",
         mo.desc_motor as "Motor origen",
-        coalesce(bd.nombre_bd, nullif(trim(i.destino_externo),''),
+        coalesce(bd.nombre_bd, nullif(trim(fed.proveedor||' – '||fed.codigo),' – '), nullif(trim(i.destino_externo),''),
           case when i.mecanismo='ETL DataStage' then '(destino parametrizado — pendiente)' else '' end) as "Fuente destino / consumidora",
         md.desc_motor as "Motor destino",
         case when i.mecanismo='ETL DataStage' then 'Flujo de datos (ETL)'
@@ -283,6 +283,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
       from integraciones i
       left join base_de_datos bo on bo.id_bd=i.id_bd_origen
       left join fuentes_externas feo on feo.id_fuente_ext=i.id_fuente_externa_origen
+      left join fuentes_externas fed on fed.id_fuente_ext=i.id_fuente_externa_destino
       left join motor_bd mo on mo.id_motor_bd=bo.id_motor_bd
       left join base_de_datos bd on bd.id_bd=i.id_bd_destino
       left join motor_bd md on md.id_motor_bd=bd.id_motor_bd
@@ -427,7 +428,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
       order by (case when b.en_modelo_conceptual and exists(select 1 from aplicacion_basedatos ab join aplicacion a2 on a2.id=ab.id_aplicacion where ab.id_bd=b.id_bd and a2.en_modelo_conceptual) then 0 else 1 end), b.nombre_bd, b.id_bd)
       union all
       (select
-        'EXT-'||lpad((row_number() over (order by fe.codigo))::text,2,'0') as "ID",
+        'EXT-'||lpad((row_number() over (order by fe.id_fuente_ext))::text,2,'0') as "ID",
         fe.nombre as "Fuente / BD",
         fe.proposito as "Descripción general",
         '' as "Motor", '' as "Versión", '' as "Edición", '' as "Packs licenciables en uso",
@@ -445,7 +446,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
         fe.proveedor as "Gestor",
         '' as "Responsable funcional",
         '' as "Aplicaciones consumidoras",
-        (select count(*) from integraciones ix where ix.id_fuente_externa_origen=fe.id_fuente_ext and ix.en_prod)::int as "N° integ.",
+        (select count(*) from integraciones ix where (ix.id_fuente_externa_origen=fe.id_fuente_ext or ix.id_fuente_externa_destino=fe.id_fuente_ext) and ix.en_prod)::int as "N° integ.",
         fe.bd_destino_onp as "Integra con (BD / fuentes)",
         'Alta' as "Relevancia p/ trazabilidad",
         nullif('Confidencialidad: '||coalesce(fe.nivel_confidencialidad,''),'Confidencialidad: ') as "Restricciones / limitaciones",
