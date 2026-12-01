@@ -208,10 +208,10 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
         coalesce(bo.nombre_bd, nullif(trim(feo.proveedor||' – '||feo.codigo),' – '), nullif(trim(i.origen_externo),''),
           case when d.usa_archivo_plano then 'Archivo plano (texto)' end,
           case when i.mecanismo='ETL DataStage' then '(origen parametrizado — pendiente)' else '' end) as "Fuente origen",
-        mo.desc_motor as "Motor origen",
+        coalesce(mo.desc_motor, feo.motor) as "Motor origen",
         coalesce(bd.nombre_bd, nullif(trim(fed.proveedor||' – '||fed.codigo),' – '), nullif(trim(i.destino_externo),''),
           case when i.mecanismo='ETL DataStage' then '(destino parametrizado — pendiente)' else '' end) as "Fuente destino / consumidora",
-        md.desc_motor as "Motor destino",
+        coalesce(md.desc_motor, fed.motor) as "Motor destino",
         case when i.mecanismo='ETL DataStage' then 'Flujo de datos (ETL)'
              when i.mecanismo='DB Link' then
                coalesce(dl.tipo_acceso_verif,
@@ -219,6 +219,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
                                  and p.privilegio ~ '(INSERT|UPDATE|DELETE|CREATE|ALTER|DROP)') then 'Lectura/Escritura'
                      when exists(select 1 from privilegio_sistema p where p.id_bd=i.id_bd_destino and upper(p.grantee)=upper(dl.usuario_remoto)
                                  and p.privilegio like 'SELECT%') then 'Lectura'
+                     when i.id_fuente_externa_destino is not null then 'Lectura (consulta a fuente externa)'
                      else 'Por determinar' end))
              when i.mecanismo='Replicación' then 'Replicación (réplica de lectura)'
              when i.mecanismo='Servicio web (PIDE)' then 'Consumo de servicio web (interoperabilidad)'
