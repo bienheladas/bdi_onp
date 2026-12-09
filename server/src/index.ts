@@ -199,7 +199,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
   "ADI-05": {
     titulo: "Mapa de Relaciones e Integraciones entre Fuentes de Datos (en vivo)",
     columns: ["N°", "Fuente origen", "Motor origen", "Fuente destino / consumidora", "Motor destino",
-      "Tipo de relación / dependencia", "Mecanismo de integración", "Información intercambiada",
+      "Tipo de relación / dependencia", "Mecanismo de integración", "Transporte", "Información intercambiada",
       "Proceso / dominio / área", "Frecuencia", "Responsable", "Limitaciones / restricciones",
       "Riesgos generales", "Detalle (job / DB link)", "Secuencia(s) padre (agrupador)", "Malla (OTI, agrupador)"],
     sql: `
@@ -223,8 +223,11 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
                      else 'Por determinar' end))
              when i.mecanismo='Replicación' then 'Replicación (réplica de lectura)'
              when i.mecanismo='Servicio web (PIDE)' then 'Consumo de servicio web (interoperabilidad)'
+             when i.mecanismo like 'Carga PL/SQL%' then 'Carga de datos (programa PL/SQL)'
+             when i.mecanismo like 'Generacion de archivo%' then 'Generación de archivo (salida)'
              else '' end as "Tipo de relación / dependencia",
         i.mecanismo || case when i.mecanismo='ETL DataStage' and nullif(trim(d.modo_carga),'') is not null then ' ('||d.modo_carga||')' else '' end as "Mecanismo de integración",
+        coalesce(i.transporte,'') as "Transporte",
         case when i.mecanismo='Servicio web (PIDE)' then 'Datos de identidad, antecedentes y registrales (consulta a demanda)'
         else coalesce((select string_agg(x.entidad, ', ' order by x.m desc) from
             (select fe.entidad, sum(fe.nro_menciones) m from fuente_entidad fe
@@ -272,12 +275,15 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
              -- SUNEDU), fuera del control de la ONP = Medio; Replicación NSP->EMI = interna entre instancias de producción = Bajo.
              when i.mecanismo='Servicio web (PIDE)' then 'Medio'
              when i.mecanismo='Replicación' then 'Bajo'
+             when i.mecanismo like 'Carga PL/SQL%' then (case when i.id_fuente_externa_origen is not null then 'Medio' else 'Bajo' end)
+             when i.mecanismo like 'Generacion de archivo%' then 'Bajo'
              else coalesce(dl.nivel_riesgo,'') end as "Riesgos generales",
         case when i.mecanismo='DB Link' then
                'Enlace: '||coalesce(i.nombre_enlace,'')||'; Owner: '||coalesce(dl.owner,'')||'; Visibilidad: '||(case when dl.es_publico then 'Público' else 'Privado' end)||'; Usuario remoto: '||coalesce(dl.usuario_remoto,'')
              when i.mecanismo='ETL DataStage' then
                'Job: '||coalesce(i.nombre_enlace,'')||coalesce('; Tabla(s) destino: '||nullif(trim(d.tabla_destino),''),'')||coalesce('; Modo: '||nullif(trim(d.modo_carga),''),'')||coalesce('; Objetivo: '||nullif(trim(d.objetivo),''),'')
              when i.mecanismo in ('Replicación','Servicio web (PIDE)') then coalesce(i.nombre_enlace,'')
+             when i.origen_dato='package' then 'Package: '||coalesce(i.nombre_enlace,'')||coalesce(' ['||pk.owner||']','')||coalesce('; T-codes: '||nullif(pk.t_codes,''),'')||coalesce('; Tablas: '||nullif(pk.tablas_negocio,''),'')
              else '' end as "Detalle (job / DB link)",
         coalesce(d.job_padre,'') as "Secuencia(s) padre (agrupador)",
         coalesce(d.malla_raiz,'') as "Malla (OTI, agrupador)"
@@ -290,6 +296,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
       left join motor_bd md on md.id_motor_bd=bd.id_motor_bd
       left join integracion_datastage d on d.id_integracion=i.id_integracion
       left join integracion_dblink dl on dl.id_integracion=i.id_integracion
+      left join integracion_package pk on pk.id_integracion=i.id_integracion
       left join relevamiento_malla rm on upper(rm.malla)=upper(trim(split_part(d.malla_raiz,';',1)))
       where i.en_prod   -- flag pobla_en_prod.py: no orquestadora (N-05), no autoflujo (OTI-07) y —para ETL DataStage— malla raíz declarada como PRODUCCIÓN en el Excel (relevamiento_malla, indicación Humberto 25-nov); DB Link/PIDE/Replicación se mantienen. Las ETL de mallas no declaradas (NETI/FACU) quedan en el modelo pero no se muestran
       order by i.mecanismo, i.id_integracion
