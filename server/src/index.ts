@@ -897,7 +897,7 @@ app.get("/api/flujo", async (_req, res) => {
       `select i.origen_externo, i.id_bd_origen, i.id_bd_destino, i.destino_externo, i.mecanismo,
               fe.codigo fe_cod, fe.nombre fe_nom, count(*)::int n
        from integraciones i left join fuentes_externas fe on fe.id_fuente_ext=i.id_fuente_externa_origen
-       where not i.es_orquestador
+       where i.en_prod   -- 2026-12-10: mismas integraciones que el ADI-05 (producción; sin orquestadoras ni autoflujos)
        group by 1,2,3,4,5,6,7`);
     const bdRows = await prisma.$queryRawUnsafe<any[]>(
       `select b.id_bd, b.nombre_bd, s.nombre_servidor, m.desc_motor, a.desc_ambiente,
