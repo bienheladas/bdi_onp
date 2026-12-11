@@ -229,6 +229,8 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
         i.mecanismo || case when i.mecanismo='ETL DataStage' and nullif(trim(d.modo_carga),'') is not null then ' ('||d.modo_carga||')' else '' end as "Mecanismo de integración",
         coalesce(i.transporte,'') as "Transporte",
         case when i.mecanismo='Servicio web (PIDE)' then 'Datos de identidad, antecedentes y registrales (consulta a demanda)'
+        -- 2026-12-10: archivos de SUNAT Novedades (F-31) → contenido del archivo
+        when i.origen_dato='package' and nullif(trim(pk.contenido),'') is not null then pk.contenido
         else coalesce((select string_agg(x.entidad, ', ' order by x.m desc) from
             (select fe.entidad, sum(fe.nro_menciones) m from fuente_entidad fe
              join base_de_datos b on b.id_bd=fe.id_bd and b.en_modelo_conceptual
@@ -242,6 +244,8 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
                -- TDR act.5: "Frecuencia general del intercambio, cuando se encuentre disponible"; OTI.UIT 2.8.3:
                -- no generalizar. Frecuencia real de la malla relevada (F-17); si no se relevó, en blanco (no se asume).
                coalesce(nullif(trim(rm.periodicidad),'') || coalesce(' '||nullif(trim(rm.hora),''),''), '')
+             -- 2026-12-10: archivos de SUNAT Novedades → periodicidad de envío según F-31
+             when i.origen_dato='package' and nullif(trim(pk.periodicidad),'') is not null then pk.periodicidad
              else '' end as "Frecuencia",
         -- OTI.UIT 2.8.5: DB Link = responsable FUNCIONAL del modelo (integraciones.responsable_funcional, reglas R1/R2:
         -- owner→esquema→aplicación F-22, o BD origen con una sola aplicación); en blanco si no es deducible (consulta ONP).
@@ -283,6 +287,8 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
              when i.mecanismo='ETL DataStage' then
                'Job: '||coalesce(i.nombre_enlace,'')||coalesce('; Tabla(s) destino: '||nullif(trim(d.tabla_destino),''),'')||coalesce('; Modo: '||nullif(trim(d.modo_carga),''),'')||coalesce('; Objetivo: '||nullif(trim(d.objetivo),''),'')
              when i.mecanismo in ('Replicación','Servicio web (PIDE)') then coalesce(i.nombre_enlace,'')
+             when i.origen_dato='package' and nullif(trim(pk.archivo),'') is not null then
+               'Archivo: '||pk.archivo||' (F-31 §'||coalesce(pk.seccion_fuente,'')||'); Directorio: '||coalesce(pk.directorio,'')||'; Carga en: '||coalesce(pk.tabla_carga,'')||'; Procesa: '||coalesce(pk.procesa,'')
              when i.origen_dato='package' then 'Package: '||coalesce(i.nombre_enlace,'')||coalesce(' ['||pk.owner||']','')||coalesce('; T-codes: '||nullif(pk.t_codes,''),'')||coalesce('; Tablas: '||nullif(pk.tablas_negocio,''),'')
              else '' end as "Detalle (job / DB link)",
         coalesce(d.job_padre,'') as "Secuencia(s) padre (agrupador)",
