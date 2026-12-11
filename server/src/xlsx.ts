@@ -140,8 +140,8 @@ function topSection(ws: ExcelJS.Worksheet, lastC: number, id: string, traza: Tra
   }
   if (id === "ADI-05") {
     // OBS-15 / Humberto 25-nov: en artefactos solo integraciones de PRODUCCIÓN (mallas del Excel), sin autoflujos
-    const cnt = "Conteo de integraciones: este mapa presenta las 452 integraciones de producción entre fuentes del AS-IS " +
-      "(271 ETL DataStage de mallas declaradas en el Excel de producción de la ONP + 157 DB Link + 6 Servicio web PIDE + 3 Replicación " +
+    const cnt = "Conteo de integraciones: este mapa presenta las 429 integraciones de producción entre fuentes del AS-IS " +
+      "(248 ETL DataStage de mallas declaradas en el Excel de producción de la ONP + 157 DB Link + 6 Servicio web PIDE + 3 Replicación " +
       "+ 15 integraciones por package PL/SQL: 2 cargas vía DB Link Informix [NETI], 12 cargas de archivos SUNAT Novedades —una por archivo: 2 diarios, 8 semanales y 2 mensuales, según F-31— y 1 generación de archivo plano). " +
       "Se representan únicamente las integraciones indicadas como producción; se excluyen los autoflujos " +
       "intra-BD (origen = destino en la misma base) y las ETL cuya malla no fue declarada de producción (quedan relevadas en el modelo, " +
