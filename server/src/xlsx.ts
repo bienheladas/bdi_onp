@@ -10,7 +10,7 @@ const SEV: Record<string, string> = {
   "Media": "FFBF8F00", "Medio": "FFBF8F00", "Baja": "FF548235",
 };
 const A1 = "Consorcio LCP — Líderes en Competencia Personal EIRL & Ascendant Group SAC";
-const VERSION_VAL = "v2.0  ·  2026-11-24  ·  Consolidado AS-IS subsanado (absolución de observaciones E2) — validado por LCP, pendiente de conformidad ONP";
+const VERSION_VAL = "v2.1  ·  2026-12-13  ·  Consolidado AS-IS subsanado (absolución de observaciones E2, 2.º levantamiento) — validado por LCP, pendiente de conformidad ONP";
 const EST_TAG: Record<string, string> = {
   derivado: "   ·   (derivado por cálculo)", manual: "   ·   (análisis experto LCP)",
 };
@@ -148,7 +148,7 @@ function topSection(ws: ExcelJS.Worksheet, lastC: number, id: string, traza: Tra
       "fuera del artefacto)." +
       "\na) Hallazgo: en el ambiente de calidad hay jobs y proyectos DataStage adicionales que no figuran en el inventario de mallas de producción. No se incluyen en el ADI-05 porque no están declarados como producción, pero quedan relevados en el repositorio F-29 (tabla integraciones del modelo: 126 ETL no declaradas como producción). Con la información disponible se consideran candidatos a no ser incluidos. Se recomienda que la OTI sincere la homologación QA–PROD y que una evaluación posterior, con acceso al ambiente productivo, confirme su exclusión." +
       "\nb) Autoflujos: 184 flujos ETL tienen origen y destino en la misma base de datos (procesos internos, p. ej. los del maestro en BDPRDBDI). Se excluyen del ADI-05 porque una relación entre fuentes requiere dos bases de datos distintas (definición de fuente del ADI-03). Quedan relevados en F-29 y se detallan, con su esquema de origen y destino, en el anexo Adicional 2 «Autoflujos DataStage con esquema origen/destino»." +
-      "\nc) Punto de mejora: en BDPRDBDI hay esquemas intermedios que reciben datos de otras fuentes (p. ej. NETI y MCSI) y los vuelcan al esquema principal de la BDI. La exportación DataStage disponible no registra de forma completa el esquema de cada tabla, por lo que se recomienda mapear las ETL a nivel de esquema en la siguiente etapa o servicio." +
+      "\nc) Punto de mejora: en BDPRDBDI hay esquemas intermedios (p. ej. EQVSYS) que reciben datos de otras fuentes (NETI/SUNAT, NSP, SISREC) y los vuelcan al esquema principal de la BDI (BDISYS). La exportación DataStage disponible no registra de forma completa el esquema de cada tabla, por lo que se recomienda mapear las ETL a nivel de esquema en la siguiente etapa o servicio." +
       "\nd) Anexo: en la carpeta Adicional, «Aplicaciones y esquemas de base de datos», que muestra la relación indirecta entre fuentes a través de las aplicaciones. Incluye solo aplicaciones de alta, con las columnas aplicación, servidor, instancia, base de datos (descripción), motor y esquemas. Se genera desde el repositorio F-29.";
     full(r++, cnt, { name: "Calibri", size: 9, italic: true, color: { argb: NAVY } }, null, txtH(cnt, totw), "top");
   }

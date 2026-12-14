@@ -285,7 +285,11 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
         case when i.mecanismo='DB Link' then
                'Enlace: '||coalesce(i.nombre_enlace,'')||'; Owner: '||coalesce(dl.owner,'')||'; Visibilidad: '||(case when dl.es_publico then 'Público' else 'Privado' end)||'; Usuario remoto: '||coalesce(dl.usuario_remoto,'')
              when i.mecanismo='ETL DataStage' then
-               'Job: '||coalesce(i.nombre_enlace,'')||coalesce('; Tabla(s) destino: '||nullif(trim(d.tabla_destino),''),'')||coalesce('; Modo: '||nullif(trim(d.modo_carga),''),'')||coalesce('; Objetivo: '||nullif(trim(d.objetivo),''),'')
+               'Job: '||coalesce(i.nombre_enlace,'')||(case
+                 when nullif(d.esquema_origen,'') is not null and nullif(d.esquema_destino,'') is not null then '; Esquemas: '||d.esquema_origen||' → '||d.esquema_destino
+                 when nullif(d.esquema_origen,'') is not null then '; Esquema origen: '||d.esquema_origen
+                 when nullif(d.esquema_destino,'') is not null then '; Esquema destino: '||d.esquema_destino
+                 else '' end)||coalesce('; Tabla(s) destino: '||nullif(trim(d.tabla_destino),''),'')||coalesce('; Modo: '||nullif(trim(d.modo_carga),''),'')||coalesce('; Objetivo: '||nullif(trim(d.objetivo),''),'')
              when i.mecanismo in ('Replicación','Servicio web (PIDE)') then coalesce(i.nombre_enlace,'')
              when i.origen_dato='package' and nullif(trim(pk.archivo),'') is not null then
                'Archivo: '||pk.archivo||' (F-31 §'||coalesce(pk.seccion_fuente,'')||'); Directorio: '||coalesce(pk.directorio,'')||'; Carga en: '||coalesce(pk.tabla_carga,'')||'; Procesa: '||coalesce(pk.procesa,'')
