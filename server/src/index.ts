@@ -337,7 +337,8 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
                coalesce('; dominio '||(select string_agg(distinct df.desc_dominio,', ') from aplicacion_basedatos ab join aplicacion_proceso apx on apx.id_aplicacion=ab.id_aplicacion join proceso_negocio pn on pn.id_proceso=apx.id_proceso join dominio_funcional df on df.id_dominio=pn.id_dominio where ab.id_bd=b.id_bd),'')
              ),''),'') end as "Descripción general",
         m.desc_motor as "Motor", b.version_bd as "Versión", b.edicion as "Edición",
-        coalesce((select string_agg(distinct trim(x), ', ' order by trim(x)) from unnest(string_to_array(b.features_usadas, ',')) x where trim(x)<>''),'') as "Packs licenciables en uso",
+        -- 2026-12-15: BD sin packs → leyenda explícita (en vez de blanco) para cubrir las celdas vacías (edición manual de Omar llevada al generador)
+        coalesce(nullif((select string_agg(distinct trim(x), ', ' order by trim(x)) from unnest(string_to_array(b.features_usadas, ',')) x where trim(x)<>''),''),'No se encontraron caracteristicas licenciables') as "Packs licenciables en uso",
         a.desc_ambiente as "Ambiente",
         s.nombre_servidor as "Servidor", s.ubicacion as "Datacenter",
         nullif(trim(coalesce(s.nombre_so,'')||' '||coalesce(s.version_so,'')),'') as "Sistema operativo",
@@ -453,7 +454,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
         'EXT-'||lpad((row_number() over (order by fe.id_fuente_ext))::text,2,'0') as "ID",
         fe.nombre as "Fuente / BD",
         fe.proposito as "Descripción general",
-        '' as "Motor", '' as "Versión", '' as "Edición", '' as "Packs licenciables en uso",
+        '' as "Motor", '' as "Versión", '' as "Edición", 'No aplica' as "Packs licenciables en uso",
         coalesce(fe.ambiente,'') as "Ambiente", '' as "Servidor", '' as "Datacenter", '' as "Sistema operativo",
         null::text as "Tamaño (GB)", null::text as "N° esquemas", null::text as "N° tablas", null::text as "Crecimiento (GB/mes)",
         'Fuente externa' as "Tipo de fuente",
