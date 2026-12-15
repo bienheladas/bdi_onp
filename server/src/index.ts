@@ -221,7 +221,7 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
                                  and p.privilegio like 'SELECT%') then 'Lectura'
                      when i.id_fuente_externa_destino is not null then 'Lectura (consulta a fuente externa)'
                      else 'Por determinar' end))
-             when i.mecanismo='Replicación' then 'Replicación (réplica de lectura)'
+             when i.mecanismo='Replicación' then 'Réplica lógica periódica (copia de trabajo para la emisión)'
              when i.mecanismo='Servicio web (PIDE)' then 'Consumo de servicio web (interoperabilidad)'
              when i.mecanismo like 'Carga PL/SQL%' then 'Carga de datos (programa PL/SQL)'
              when i.mecanismo like 'Generacion de archivo%' then 'Generación de archivo (salida)'
@@ -246,6 +246,8 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
                coalesce(nullif(trim(rm.periodicidad),'') || coalesce(' '||nullif(trim(rm.hora),''),''), '')
              -- 2026-12-10: archivos de SUNAT Novedades → periodicidad de envío según F-31
              when i.origen_dato='package' and nullif(trim(pk.periodicidad),'') is not null then pk.periodicidad
+             -- 2026-12-15: Replicación NSP→EMI = por ciclo de emisión de planilla (manual, Data Pump; F-35)
+             when i.mecanismo='Replicación' then 'Por emisión (ciclo de planilla de pensiones)'
              else '' end as "Frecuencia",
         -- OTI.UIT 2.8.5: DB Link = responsable FUNCIONAL del modelo (integraciones.responsable_funcional, reglas R1/R2:
         -- owner→esquema→aplicación F-22, o BD origen con una sola aplicación); en blanco si no es deducible (consulta ONP).
@@ -267,6 +269,8 @@ const ARTE: Record<string, { titulo: string; columns: string[]; sql: string }> =
                      else '' end)
              -- 2026-11-29 (decisión Omar): en ETL, dependencia de procesos previos de la malla (notas (*) del Excel de mallas F-25)
              when i.mecanismo='ETL DataStage' then coalesce(rm.nota_ejecucion,'')
+             -- 2026-12-15: Replicación NSP→EMI = export/import Data Pump manual por emisión, operado por Operaciones; no es Data Guard (F-35)
+             when i.mecanismo='Replicación' then 'Réplica manual por emisión mediante export/import Oracle Data Pump (ejecución por Operaciones); no es Data Guard'
              else '' end as "Limitaciones / restricciones",
         -- OTI.UIT 2.8.4: riesgo inherente por mecanismo. DB Link = exposición/seguridad (nivel_riesgo, por privilegio);
         -- ETL = control/administrabilidad: interno controlado = Bajo; con DEPENDENCIA EXTERNA (SUNAT/RENIEC/SBS/
