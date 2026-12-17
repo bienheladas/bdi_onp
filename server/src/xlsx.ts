@@ -140,14 +140,14 @@ function topSection(ws: ExcelJS.Worksheet, lastC: number, id: string, traza: Tra
   }
   if (id === "ADI-05") {
     // OBS-15 / Humberto 25-nov: en artefactos solo integraciones de PRODUCCIÓN (mallas del Excel), sin autoflujos
-    const cnt = "Conteo de integraciones: este mapa presenta las 415 integraciones de producción entre fuentes del AS-IS " +
-      "(234 ETL DataStage de mallas declaradas en el Excel de producción de la ONP + 157 DB Link + 6 Servicio web PIDE + 3 Replicación " +
+    const cnt = "Conteo de integraciones: este mapa presenta las 416 integraciones de producción entre fuentes del AS-IS " +
+      "(235 ETL DataStage de mallas declaradas en el Excel de producción de la ONP + 157 DB Link + 6 Servicio web PIDE + 3 Replicación " +
       "+ 15 integraciones por package PL/SQL: 2 cargas vía DB Link Informix [NETI], 12 cargas de archivos SUNAT Novedades —una por archivo: 2 diarios, 8 semanales y 2 mensuales, según F-31— y 1 generación de archivo plano). " +
       "Se representan únicamente las integraciones indicadas como producción; se excluyen los autoflujos " +
       "intra-BD (origen = destino en la misma base) y las ETL cuya malla no fue declarada de producción (quedan relevadas en el modelo, " +
       "fuera del artefacto)." +
       "\na) Hallazgo: en el ambiente de calidad hay jobs y proyectos DataStage adicionales que no figuran en el inventario de mallas de producción. No se incluyen en el ADI-05 porque no están declarados como producción, pero quedan relevados en el repositorio F-29 (tabla integraciones del modelo: 126 ETL no declaradas como producción). Con la información disponible se consideran candidatos a no ser incluidos. Se recomienda que la OTI sincere la homologación QA–PROD y que una evaluación posterior, con acceso al ambiente productivo, confirme su exclusión." +
-      "\nb) Autoflujos: 184 flujos ETL tienen origen y destino en la misma base de datos (procesos internos, p. ej. los del maestro en BDPRDBDI). Se excluyen del ADI-05 porque una relación entre fuentes requiere dos bases de datos distintas (definición de fuente del ADI-03). Quedan relevados en F-29 y se detallan, con su esquema de origen y destino, en el anexo Adicional 2 «Autoflujos DataStage con esquema origen/destino»." +
+      "\nb) Autoflujos: 189 flujos ETL tienen origen y destino en la misma base de datos (procesos internos, p. ej. los del maestro en BDPRDBDI). Se excluyen del ADI-05 porque una relación entre fuentes requiere dos bases de datos distintas (definición de fuente del ADI-03). Quedan relevados en F-29 y se detallan, con su esquema de origen y destino, en el anexo Adicional 2 «Autoflujos DataStage con esquema origen/destino»." +
       "\nc) Punto de mejora: en BDPRDBDI hay esquemas intermedios (p. ej. EQVSYS) que reciben datos de otras fuentes (NETI/SUNAT, NSP, SISREC) y los vuelcan al esquema principal de la BDI (BDISYS). La exportación DataStage disponible no registra de forma completa el esquema de cada tabla, por lo que se recomienda mapear las ETL a nivel de esquema en la siguiente etapa o servicio." +
       "\nd) Anexo: en la carpeta Adicional, «Aplicaciones y esquemas de base de datos», que muestra la relación indirecta entre fuentes a través de las aplicaciones. Incluye solo aplicaciones de alta, con las columnas aplicación, servidor, instancia, base de datos (descripción), motor y esquemas. Se genera desde el repositorio F-29.";
     full(r++, cnt, { name: "Calibri", size: 9, italic: true, color: { argb: NAVY } }, null, txtH(cnt, totw), "top");
